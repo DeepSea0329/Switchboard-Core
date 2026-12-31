@@ -1,0 +1,16 @@
+/Source/data/
+/Source/logs/
+/Source/reports/
+/Source/apps/keys/bin/
+/dist/
+node_modules/
+.env
+.env.*
+*.local
+*.bak*
+*.log
+*.exe
+*.pem
+*.pfx
+*.key
+*.zip

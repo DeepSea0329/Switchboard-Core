@@ -1,0 +1,17 @@
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      switchboard:
+        apiKeyEnv: SWITCHBOARD_API_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:7861/v1
+        models:
+          - id: auto-free
+            contextWindow: 65536
+            maxTokens: 4096
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: switchboard
+    model: auto-free

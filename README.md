@@ -1,0 +1,70 @@
+# Switchboard Core
+
+Windows 上的本地 AI 网关。用一个本机地址连接多种模型，为每个客户端单独选择路由，并在控制台查看用量和失败原因。
+
+A local AI gateway for Windows with per-client routing, streaming and usage tracking. Bring your own OpenAI-compatible endpoint or use supported public model catalogs.
+
+**v0.3.0-preview.1** · [MIT License](LICENSE) · [第三方声明](NOTICE.txt)
+
+## 快速开始
+
+需要 Windows、Node.js 22 或更高版本和 PowerShell 7。网关只使用 Node.js 内置模块，无需安装 npm 依赖。保存自定义渠道的 API 密钥时还需要 Go 1.25 或更高版本。
+
+1. [下载源码 ZIP](https://github.com/DeepSea0329/Switchboard-Core/archive/refs/heads/main.zip) 并解压到独立的可写目录，或克隆本仓库。
+2. 双击 `Start Switchboard.cmd`，控制台会在浏览器中打开。首次启动会在 `Source/data` 生成本机配置。
+3. 打开「API 渠道」同步模型，或点击「添加模型」接入自己的服务商。
+4. 在「客户端管理」复制专用地址和模型名。客户端需自行安装，项目和会话仍由客户端管理。路由切换对后续请求生效，支持撤销。
+5. 通过托盘菜单或 `Stop Switchboard.cmd` 退出。可在托盘菜单选择登录 Windows 时自动启动。
+
+也可以在仓库根目录执行 `node Source/apps/gateway/src/main.mjs`，按 Ctrl+C 退出。此方式仅启动网关。
+
+## API 接入
+
+默认监听 `127.0.0.1:7861`。端口被占用时会自动顺延，请以控制台显示的地址为准。建议先用 `auto-free`。客户端要求填写 API Key 时使用本机占位值 `sb-local`，上游密钥只填入「API 渠道」。
+
+| 客户端 | 默认 Base URL | 协议 |
+| --- | --- | --- |
+| 通用 | `http://127.0.0.1:7861/v1` | OpenAI 兼容 |
+| Codex | `http://127.0.0.1:7861/clients/codex/v1` | Responses |
+| Claude Code | `http://127.0.0.1:7861/clients/claude` | Messages |
+| OpenCode | `http://127.0.0.1:7861/clients/opencode/v1` | Chat Completions |
+| DSH | `http://127.0.0.1:7861/clients/dsh/v1` | Chat Completions |
+
+以下命令可查看模型目录，不会发起推理请求。
+
+```powershell
+curl.exe http://127.0.0.1:7861/v1/models
+```
+
+支持常用的流式和非流式请求。工具调用、图像输入等能力取决于上游模型。控制台会记录路由决策、请求用量与失败情况。Core 专注于 API 渠道，不提供第三方平台账号导入、自动签到或项目任务执行。
+
+## 自定义渠道与密钥
+
+无需密钥的渠道可直接使用。如需保存密钥，在仓库根目录运行下列命令构建 Windows 组件，首次构建会下载 Go 依赖。
+
+```powershell
+pwsh -NoProfile -File .\Source\apps\keys\build.ps1
+```
+
+刷新控制台后，在「添加模型」填写渠道标识、兼容 OpenAI 的 Base URL 和 API Key。可读取模型列表，也可手动填写模型 ID。密钥由当前 Windows 用户的 DPAPI 加密保存。
+
+## 费用与隐私
+
+- 网关仅路由到已核实为零价的模型。若服务商没有提供足够的价格信息，模型会保持锁定。实际费用及限额以服务商为准。
+- 同步目录会访问 Kilo、OpenCode Zen、models.dev 及已添加的自定义渠道。推理请求会将消息及工具定义发给选中的上游服务商。
+- 网关仅监听本机。请勿把管理面板暴露到公网。请勿提交 `Source/data/`、日志、个人配置或密钥。反馈问题时，请使用脱敏的最小复现示例。
+
+## 离线测试
+
+建议先构建密钥组件，以覆盖 Windows 加密测试。测试使用模拟数据及临时本机端口。
+
+```powershell
+cd Source
+node --test tests/*.test.mjs
+cd apps/keys
+go test ./...
+```
+
+## 许可证
+
+Switchboard Core 采用 [MIT 许可证](LICENSE)。依赖及相关上游项目的版权说明见 [NOTICE.txt](NOTICE.txt)。

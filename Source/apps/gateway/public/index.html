@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Switchboard</title>
+  <script>
+    let appearance = new URLSearchParams(location.search).get("theme");
+    try { appearance ||= localStorage.getItem("switchboard.theme"); } catch {}
+    document.documentElement.dataset.theme = appearance === "dark" ? "dark" : "light";
+  </script>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" width="0" height="0">
+    <symbol id="i-brand" viewBox="0 0 24 24"><path d="M6 11h5a3 3 0 0 0 3-3 V7a3 3 0 0 1 3-3h2M18 13h-5a3 3 0 0 0-3 3v1a3 3 0 0 1-3 3H5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle fill="currentColor" cx="5" cy="11" r="2.35"/><circle fill="currentColor" cx="19" cy="13" r="2.35"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-overview" viewBox="0 0 24 24"><path d="M3 4a1 1 0 0 1 1-1h5v7H3z M15 3h5a1 1 0 0 1 1 1v4h-6z M3 15h6v6H4a1 1 0 0 1-1-1z M15 13h6v7a1 1 0 0 1-1 1h-5z"/></symbol>
+    <symbol id="i-models" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 12l10 5 10-5 M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-12 5 2 2 4-4"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 14v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4"/></symbol>
+    <symbol id="i-accounts" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h13 M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm18 4h-5a2.5 2.5 0 0 0 0 5h5M16 13.5h.1"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+    <symbol id="i-routing" viewBox="0 0 24 24"><path d="M3 6h4c6 0 4 12 10 12h4 M17 14l4 4-4 4 M3 18h4c2 0 2.5-1.5 3-2.5 M14 8.5C15 6.8 15.4 6 17 6h4m-4-4 4 4-4 4"/></symbol>
+    <symbol id="i-analytics" viewBox="0 0 24 24"><path d="M4 3v16a1 1 0 0 0 1 1h16M8.5 15V9m5 6V4m5 11v-4"/></symbol>
+    <symbol id="i-clients" viewBox="0 0 24 24"><path d="M14 5l3-3m2 8 3-3M5 14l5 5m-8 3 3-3m0-5-1 1a3.53 3.53 0 0 0 5 5l1-1m1-15 9 9M13 6l-2 2a3.53 3.53 0 0 0 5 5l2-2M8 11l-3 3m5 5 3-3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M10 3h4l.6 2.5 2 .95 2.3-1.25 2 3.45-1.85 1.75.05 2.7 1.9 1.6-2 3.55-2.45-.65-2 1.15L14 21h-4l-.65-2.4-2-1.15-2.25.85-2-3.5 1.7-1.7v-2.5L3 8.8l2-3.4 2.25 1 2.2-1.05ZM15.2 12a3.2 3.2 0 1 0-6.4 0 3.2 3.2 0 0 0 6.4 0Z"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2Z M9 4v16"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 8h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM3 15V5a2 2 0 0 1 2-2h10"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 1 1 11 3a7.4 7.4 0 0 0 9.9 10Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M4.9 5l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19l1.4-1.4M17.7 6.3l1.4-1.4 M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 10A8.6 8.6 0 1 0 20 16M21 4v6h-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6.5 9.5 12 15l5.5-5.5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1 12-12a1.5 1.5 0 0 0 0-2l-2-2a1.5 1.5 0 0 0-2 0L5 15z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5L12 2ZM8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 2v6h5M9 12h6m-6 4h4"/></symbol>
+    <symbol id="i-language" viewBox="0 0 24 24"><path d="M2 6h13M8 3v3m4 0c-1 5-4 9-9 12M5 9c1 3 3 5 6 7m1 5 5-12 5 12m-8-4h6"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 21h6M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8Z M12 17v-5l-2-2m2 2 2-2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10.5a6.9 6.9 0 1 0-13.8 0A6.9 6.9 0 1 0 17 10.5Zm-2 5 6 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 1 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM12 14v3"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M5.5 18.5 18 6M6 6h12v12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4M13 7a2 2 0 1 0-4 0 2 2 0 0 0 4 0ZM17 17a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 10h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zM7 7h.5M7 17h.5"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M2 9h3m-3 6h3M9 19v3m6-3v3m4-13h3m-3 6h3"/></symbol>
+    <symbol id="i-stream" viewBox="0 0 24 24"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></symbol>
+  </svg>
+  <div class="app no-inspector" data-page="manager">
+    <div id="shade" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar" aria-label="侧边栏">
+      <div class="brand"><span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#i-brand"/></svg></span><b>Switchboard</b>
+        <button class="icon-btn" id="menu-close" aria-label="关闭导航"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <nav class="nav-group" id="nav" aria-label="主导航">
+        <section>
+          <h2>控制台</h2>
+          <button class="nav" data-view="manager" title="客户端管理" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-clients"/></svg><span>客户端管理</span></button>
+          <button class="nav" data-view="overview" title="运行概览"><svg class="icon" aria-hidden="true"><use href="#i-overview"/></svg><span>运行概览</span></button>
+          <button class="nav" data-view="activity" title="活动与决策"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg><span>活动与决策</span><em id="n-decisions"></em></button>
+          <button class="nav" data-view="analytics" title="用量分析"><svg class="icon" aria-hidden="true"><use href="#i-analytics"/></svg><span>用量分析</span></button>
+        </section>
+        <section>
+          <h2>模型管理</h2>
+          <button class="nav" data-view="models" title="模型目录"><svg class="icon" aria-hidden="true"><use href="#i-models"/></svg><span>模型目录</span><em id="n-models"></em></button>
+          <button class="nav" data-view="providers" title="API 渠道"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>API 渠道</span></button>
+          <button class="nav" data-view="routing" title="策略与调度"><svg class="icon" aria-hidden="true"><use href="#i-routing"/></svg><span>策略与调度</span></button>
+        </section>
+        <section>
+          <h2>系统</h2>
+          <button class="nav" data-view="clients" title="API 接入"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span>API 接入</span></button>
+          <button class="nav" data-view="settings" title="设置"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>设置</span></button>
+        </section>
+      </nav>
+      <div class="sidebar-foot">
+        <button id="usage-link" class="usage-link" title="查看用量分析">
+          <span class="usage-top">今日用量 <svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></span>
+          <strong id="side-tokens">—</strong> <span>Tokens</span>
+          <span class="usage-bottom"><span id="side-requests">—</span><span id="side-chart" aria-hidden="true"></span></span>
+        </button>
+        <button class="endpoint" id="endpoint" title="复制本机 API 地址" aria-label="复制本机 API 地址">
+          <svg class="icon" aria-hidden="true"><use href="#i-server"/></svg><span id="address"></span><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <header class="toolbar">
+      <button id="menu" class="icon-btn" aria-controls="sidebar" aria-label="切换侧边栏" title="切换侧边栏"><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <span class="separator"></span>
+      <h1 id="page-name">客户端管理</h1>
+      <div class="spacer"></div>
+      <div class="status" id="status" aria-live="polite"><i></i><span>连接中</span></div>
+      <span class="separator"></span>
+      <details id="policy">
+        <summary title="全局调度策略" aria-label="全局调度策略"><svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg><span id="policy-name"></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+        <div class="popup" id="profiles" role="group" aria-label="选择调度策略"></div>
+      </details>
+      <button id="refresh" class="icon-btn" aria-label="刷新" title="刷新数据"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      <button id="appearance" class="icon-btn" aria-label="切换主题" title="切换主题"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+      <button class="btn" id="probe-all" hidden><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg>批量试跑</button>
+    </header>
+    <main class="list-pane">
+      <div class="list-head" hidden>
+        <label class="search-box"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search" class="search" autocomplete="off" spellcheck="false" placeholder="搜索模型" aria-label="搜索"></label>
+        <div class="chips" id="tier-filter"></div>
+        <button id="add-models" class="btn btn-primary" hidden><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>添加模型</button>
+        <button id="open-checkins" class="btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>API 渠道</button>
+      </div>
+      <div class="list" id="list"><div class="empty">正在连接本机网关…</div></div>
+    </main>
+    <aside id="details" class="inspector" aria-label="详情">
+      <button id="detail-close" aria-label="关闭详情" class="icon-btn"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <div id="inspector"></div>
+    </aside>
+  </div>
+  <div class="toast-root" id="toast-root" role="status"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

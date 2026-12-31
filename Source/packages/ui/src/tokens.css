@@ -1,0 +1,114 @@
+/* SWITCHBOARD 设计令牌 — Apple 观感唯一来源。见 Architecture/ADR-0001-stack.md */
+:root {
+  --font-sans: -apple-system, "SF Pro Text", "SF Pro Display", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
+
+  --text-1: 34px;  --lh-1: 40px;
+  --text-2: 28px;  --lh-2: 34px;
+  --text-3: 22px;  --lh-3: 28px;
+  --text-4: 17px;  --lh-4: 22px;
+  --text-5: 15px;  --lh-5: 20px;
+  --text-6: 13px;  --lh-6: 18px;
+  --text-7: 11px;  --lh-7: 14px;
+
+  --fw-regular: 400; --fw-medium: 510; --fw-semibold: 590; --fw-bold: 700;
+
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+  --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+
+  --r-control: 6px; --r-card: 10px; --r-panel: 14px; --r-sheet: 20px;
+
+  --accent: #0a84ff;  --success: #30d158; --warning: #ff9f0a;
+  --danger: #ff453a;  --purple: #bf5af2;  --pink: #ff375f;
+
+  --tier-free: #30d158; --tier-credit: #ff9f0a;
+  --tier-subscription: #0a84ff; --tier-api: #bf5af2;
+
+  --page: #f5f5f7;
+  --surface: rgba(255, 255, 255, 0.86);
+  --material: rgba(246, 246, 248, 0.72);
+  --hairline: rgba(0, 0, 0, 0.06);
+  --label-1: #1d1d1f;
+  --label-2: #6e6e73;
+  --label-3: #a1a1a6;
+  --hover: rgba(0, 0, 0, 0.04);
+  --selection: rgba(10, 132, 255, 0.12);
+  --focus-ring: 0 0 0 3px rgba(10, 132, 255, 0.35);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.10);
+  --shadow-3: 0 24px 60px rgba(0, 0, 0, 0.18);
+
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 180ms; --dur-base: 220ms; --dur-slow: 320ms;
+}
+
+:root[data-theme="dark"] {
+  --page: #1c1c1e;
+  --surface: rgba(44, 44, 46, 0.86);
+  --material: rgba(28, 28, 30, 0.72);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --label-1: #f5f5f7;
+  --label-2: #a1a1a6;
+  --label-3: #6e6e73;
+  --hover: rgba(255, 255, 255, 0.06);
+  --selection: rgba(10, 132, 255, 0.22);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --page: #1c1c1e;
+    --surface: rgba(44, 44, 46, 0.86);
+    --material: rgba(28, 28, 30, 0.72);
+    --hairline: rgba(255, 255, 255, 0.08);
+    --label-1: #f5f5f7;
+    --label-2: #a1a1a6;
+    --label-3: #6e6e73;
+    --hover: rgba(255, 255, 255, 0.06);
+    --selection: rgba(10, 132, 255, 0.22);
+  }
+}
+
+html, body { margin: 0; background: var(--page); color: var(--label-1); font-family: var(--font-sans); }
+.num { font-variant-numeric: tabular-nums; }
+
+.material {
+  background: var(--material);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+}
+
+.row {
+  height: 56px; display: flex; align-items: center; gap: var(--space-3);
+  padding: 0 var(--space-4); border-radius: var(--r-card);
+  transition: background var(--dur-fast) var(--ease);
+}
+.row:hover { background: var(--hover); }
+.row[aria-selected="true"] { background: var(--selection); }
+
+.chip {
+  height: 24px; padding: 0 10px; border-radius: 999px;
+  font-size: var(--text-7); line-height: 24px; font-weight: var(--fw-medium);
+  border: 1px solid var(--hairline); color: var(--label-2);
+}
+.chip[data-tier="free"] { color: var(--tier-free); border-color: color-mix(in srgb, var(--tier-free) 40%, transparent); }
+.chip[data-tier="credit"] { color: var(--tier-credit); border-color: color-mix(in srgb, var(--tier-credit) 40%, transparent); }
+.chip[data-tier="subscription"] { color: var(--tier-subscription); border-color: color-mix(in srgb, var(--tier-subscription) 40%, transparent); }
+.chip[data-tier="api"] { color: var(--tier-api); border-color: color-mix(in srgb, var(--tier-api) 40%, transparent); }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--hover) 25%, transparent 37%, var(--hover) 63%);
+  background-size: 400% 100%; animation: shimmer 1.4s var(--ease) infinite;
+}
+@keyframes shimmer { from { background-position: 100% 50%; } to { background-position: 0 50%; } }
+
+:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
