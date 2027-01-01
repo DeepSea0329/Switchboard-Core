@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto';
+import {catalog, known} from './ui/catalog.mjs';
 import {Problem} from './workbuddy.mjs';
 
 const minute = 60000;
@@ -36,7 +37,7 @@ export function manager({store, api, clock = Date.now}) {
           ready = true;
         } catch { frozen = true; fail('storage'); }
       }
-      if (login?.until <= clock()) login = undefined;
+      if (login?.until <= clock()) finishLogin();
       return fn();
     });
     queue = work.catch(() => {});
@@ -52,10 +53,11 @@ export function manager({store, api, clock = Date.now}) {
     return e instanceof Problem ? e.code : 'offline';
   }
   function due(a, now) {
+    if (['minimax','raccoon'].includes(a.auth.region) && a.attempt===day(now)) return false;
     return a.auto && a.done !== day(now) && dayTime(now).slice(11, 16) >= a.time && (a.checkedOn !== day(now) || now >= a.nextCheck);
   }
   function needsRenew(a, now) {
-    return a.auth.refresh ? now >= a.auth.renewAt : now >= a.auth.expires;
+    return a.auth.refresh ? a.auth.renewAt > 0 && now >= a.auth.renewAt : a.auth.expires > 0 && now >= a.auth.expires;
   }
   async function renew(a) {
     try {
@@ -99,7 +101,8 @@ export function manager({store, api, clock = Date.now}) {
       }
     }
 
-    if (sign && a.done !== day(now)) {
+    const oneShot=['minimax','raccoon'].includes(a.auth.region);
+    if (sign && a.done !== day(now) && !(oneShot && a.attempt===day(now))) {
       a.checkedOn = day(now);
       a.checkIssue = '';
       a.nextCheck = now + 15 * minute;
@@ -118,7 +121,8 @@ export function manager({store, api, clock = Date.now}) {
         } else {
           a.attempt = a.checkedOn;
           await save(a);
-          a.reward = await api.claim(a.auth);
+          if (day(clock()) !== a.checkedOn) fail('retry');
+          a.reward = await api.claim(a.auth, status);
           a.done = a.checkedOn;
         }
       } catch (e) {
@@ -142,42 +146,68 @@ export function manager({store, api, clock = Date.now}) {
     }
   }
 
-  function nextLabel() {
+  function nextLabel(region) {
+    const prefix = catalog[region].family + ' ';
     const labels = new Set([...records.values()].map(a => a.label));
     let i = 1;
-    while (labels.has('WorkBuddy ' + i)) i++;
-    return 'WorkBuddy ' + i;
+    while (labels.has(prefix + i)) i++;
+    return prefix + i;
+  }
+  function finishLogin() {
+    login?.close?.();
+    login = undefined;
+  }
+  async function accept(auth, request) {
+    if (!auth || auth.region!==request.region || !auth.uid || !auth.access) fail('format');
+    const prev = [...records.values()].find(a => a.auth.region === auth.region &&
+      a.auth.uid === auth.uid && a.auth.tenant === auth.tenant);
+    const a = {version: 1, id: randomUUID(), auto: false, time: '10:00', nextCheck: 0, ...prev,
+      label: request.label || prev?.label || nextLabel(auth.region),
+      auth, nextSync: 0, nextRenew: 0, sessionIssue: '', blocked: false};
+    await save(a);
+    await update(a, 'sync');
+    return snapshot();
   }
   async function action(body) {
     if (!body || typeof body.op !== 'string') fail('input');
     const {op, id} = body;
     if (op === 'list') return snapshot();
-    if (op === 'start') {
+    if (op === 'start' || op === 'authorize') {
       if (login) fail('busy');
+      const {region}=body;
       const label = body.label ?? '';
-      if (typeof label !== 'string' || label.length > 24 || /[\u0000-\u001f]/.test(label)) fail('input');
-      const {state, url} = await api.start(body.region);
-      login = {id: randomUUID(), region: body.region, label: label.trim(), state,
-        until: clock() + 5 * minute, after: clock() + 3000};
-      return {id: login.id, until: login.until, url};
+      if (!known(region) || typeof label !== 'string' || label.length>24 || /[\u0000-\u001f]/.test(label)) fail('input');
+      const request={region,label:label.trim()};
+      const manual = ['refresh','session'].includes(catalog[region].kind);
+      if (manual !== (op === 'authorize')) fail('input');
+      if (manual) {
+        if (typeof body.value!=='string' || !body.value.trim() || label.includes(body.value.trim())) fail('input');
+        const auth=await api.authorize(region,body.value.trim());
+        return accept(auth,request);
+      }
+      const {state,url,interval=3000,ttl=5*minute,close,userCode} = await api.start(region);
+      login={...request,id:randomUUID(),state,close,interval,until:clock()+ttl,after:clock()+interval};
+      return {id:login.id,until:login.until,url,userCode,interval};
     }
     if (op === 'cancel' || op === 'poll') {
       if (!login || login.id !== id) fail('expired');
-      if (op === 'cancel') { login = undefined; return snapshot(); }
-      if (clock() < login.after) return {pending: true};
-      login.after = clock() + 3000;
-      const auth = await api.poll(login.region, login.state);
-      if (login.until <= clock()) { login = undefined; fail('expired'); }
-      if (!auth) return {pending: true};
-      const prev = [...records.values()].find(a => a.auth.region === auth.region &&
-        a.auth.uid === auth.uid && a.auth.tenant === auth.tenant);
-      const a = {version: 1, id: randomUUID(), auto: false, time: '10:00', nextCheck: 0, ...prev,
-        label: login.label || prev?.label || nextLabel(),
-        auth, nextSync: 0, nextRenew: 0, sessionIssue: '', blocked: false};
-      login = undefined;
-      await save(a);
-      await update(a, 'sync');
-      return snapshot();
+      if (op === 'cancel') { finishLogin(); return snapshot(); }
+      const pending=()=>({pending:true,interval:login.interval});
+      if (clock() < login.after) return pending();
+      let auth;
+      try {
+        auth=await api.poll(login.region,login.state);
+      } catch(e) {
+        if (e?.code==='slow') login.interval+=5000;
+        else if (e?.code==='offline' && login.region!=='traework') login.interval=Math.min(60000,login.interval*2);
+        else if (e?.code!=='pending') { finishLogin(); throw e; }
+      }
+      if (login.until <= clock()) { finishLogin(); fail('expired'); }
+      login.after=clock()+login.interval;
+      if(!auth) return pending();
+      const request=login;
+      finishLogin();
+      return accept(auth,request);
     }
     const a = records.get(id);
     if (!a) fail('missing');

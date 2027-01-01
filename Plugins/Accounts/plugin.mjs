@@ -1,16 +1,17 @@
 import {readFile} from 'node:fs/promises';
 import {manager} from './accounts.mjs';
-import {workbuddy, Problem} from './workbuddy.mjs';
+import {adapters} from './adapters.mjs';
+import {Problem} from './workbuddy.mjs';
 import {vault} from './vault.mjs';
 
 const base = '/plugins/accounts';
 const extension = '<a class="nav" style="display:flex;align-items:center;text-decoration:none" href="/plugins/accounts/" title="账号与签到"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>账号与签到</span></a>';
 const allowed = new Set(['auth','storage','input','missing','busy','expired','offline','rejected','format','rate']);
 
-export async function mount({data, worker, home, admin, port, api = workbuddy()}) {
+export async function mount({data, worker, home, admin, port, api = adapters()}) {
   const service = manager({store: vault(data, worker), api});
   const pages = new Map();
-  for (const [file, mime] of [['index.html','text/html'],['panel.js','text/javascript'],['panel.css','text/css']]) {
+  for (const [file, mime] of [['index.html','text/html'],['catalog.mjs','text/javascript'],['panel.js','text/javascript'],['panel.css','text/css']]) {
     pages.set(base + '/' + (file === 'index.html' ? '' : file),
       [mime, await readFile(new URL('./ui/' + file, import.meta.url))]);
   }
@@ -55,10 +56,14 @@ export async function mount({data, worker, home, admin, port, api = workbuddy()}
         const pieces = [];
         let length = 0;
         for await (const bytes of req) {
-          if ((length += bytes.length) > 4096) return json(413, {error:'input'});
+          if ((length += bytes.length) > 20480) return json(413, {error:'input'});
           pieces.push(bytes);
         }
-        const command = JSON.parse(Buffer.concat(pieces).toString());
+        const raw = Buffer.concat(pieces).toString();
+        let command;
+        try { command = JSON.parse(raw); }
+        catch { return json(length>4096 ? 413 : 400,{error:'input'}); }
+        if (length > 4096 && command?.op !== 'authorize') return json(413, {error:'input'});
         return json(200, await service.run(command));
       } catch (e) {
         const code = e instanceof Problem && allowed.has(e.code) ? e.code : e instanceof SyntaxError ? 'input' : 'offline';

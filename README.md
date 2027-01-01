@@ -14,12 +14,24 @@ A local AI gateway for Windows with per-client routing, streaming and usage trac
 
 ## 账号插件（可选）
 
-[下载 Switchboard Accounts](https://github.com/DeepSea0329/Switchboard-Core/releases/tag/accounts-v0.1.0-preview.1) · [插件源码](Plugins/Accounts) · [安装、卸载与测试](Plugins/Accounts/HELP.txt)
+[下载 Switchboard Accounts](https://github.com/DeepSea0329/Switchboard-Core/releases/tag/accounts-v0.2.0-preview.1) · [插件源码](Plugins/Accounts) · [安装、卸载与测试](Plugins/Accounts/HELP.txt)
 
 插件适用于上面的 **Windows x64 免安装版 v0.3.0-preview.1**。退出 Core，把插件压缩包里的 `Plugins` 放到 `Switchboard Core.exe` 旁，双击 `Plugins\Accounts\Install.cmd`。重新打开 Core，在侧栏进入「账号与签到」。
 
-- 使用 WorkBuddy 国内版或国际版的浏览器授权。可添加多个账号、同步积分和查看到期时间。
-- 临近过期自动刷新登录。签到按账号单独开启，按北京时间调度，是否可领取取决于平台活动。
+从 0.1 版升级时，退出 Core 后覆盖插件文件并重新运行安装器，保留原始 `Data` 目录。
+
+| 平台 | 账号接入 | 签到及余额 | 登录续期 |
+|---|---|---|---|
+| WorkBuddy 国内、国际 | 浏览器授权 | 每日活动、积分包 | 有刷新凭据时 |
+| Qoder 国内、国际 | 浏览器授权 | 有效积分活动、账户及附加额度 | 有刷新凭据时 |
+| MiniMax 国内 | 设备码授权 | 每日领取、积分明细 | 有刷新凭据时 |
+| TRAE 国内 | 同机浏览器回传一次性授权码 | 签到后查验、可用积分 | 有刷新凭据时 |
+| 办公小浣熊 | 本人提供的刷新令牌 | 检查每日发放、积分余额 | 支持 |
+| Loomy | 本人提供的有效会话令牌 | 工作区每日签到、可用余额 | 到期需重新授权 |
+
+社区预览版。已验证公开入口与隔离测试流程，未使用个人账号核验生产环境的授权、发放和续期。小浣熊和 Loomy 需要使用者已经持有相应凭据，插件不读取其他应用的登录信息。
+
+- 按平台返回的有效期自动刷新登录。签到按账号单独开启，按北京时间调度，是否可领取取决于平台活动。
 - 插件初始为空。账号保存在当前 Windows 用户保护的 `Data\AccountsPlugin` 中，无需 WildWork，不读取其他软件的凭据。插件不购买套餐，也不接管模型路由。
 - 安装器核对版本后修改网关入口。退出 Core 并运行 `Uninstall.cmd` 可恢复原文件。要清空本机登录，请在卸载前先移除账号。
 

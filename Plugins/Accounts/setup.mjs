@@ -59,7 +59,7 @@ async function setup(op) {
       ['gateway/src/account-worker.mjs','4e4bd883a9ace6076f4a618341e3ae8902e9ec0d8b9d75128ff6193eb94aa7e1'],
       ['keys/bin/switchboard-keys.exe','74cef710b65f3a3fd14edcf3ba87088893b8d54a72b57184217273fb5295cc98']
     ]) ensure(hash(await readFile(join(apps, part))) === expected);
-    for (const item of ['plugin.mjs','vault.mjs','accounts.mjs','workbuddy.mjs','ui/index.html','ui/panel.css','ui/panel.js'])
+    for (const item of ['plugin.mjs','vault.mjs','accounts.mjs','workbuddy.mjs','adapters.mjs','device.mjs','sessions.mjs','trae.mjs','transport.mjs','ui/catalog.mjs','ui/index.html','ui/panel.css','ui/panel.js'])
       ensure((await lstat(join(here, item))).isFile());
   }
   if (input !== output) {

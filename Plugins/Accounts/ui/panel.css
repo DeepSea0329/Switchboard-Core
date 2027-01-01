@@ -66,3 +66,8 @@ footer {margin:28px 2px 44px}
   .metrics strong {margin:0;font-size:15px}
   .actions button,input {font-size:13px;padding:6px 9px}
 }
+#region,#label,#credential {max-width:100%;min-width:0}
+#start label {flex:1 1 180px;min-width:0}
+#hint,#site {font-size:13px}
+#device {letter-spacing:.08em;color:var(--accent);font-family:Consolas,monospace;margin:0}
+#start[inert] {opacity:.68}

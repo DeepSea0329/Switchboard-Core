@@ -1,3 +1,4 @@
+import {known} from './ui/catalog.mjs';
 import { mkdir, lstat, readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -37,7 +38,7 @@ export function vault(data, worker) {
         const {key} = await crypt(id, {op: 'unprotect', sealed});
         const account = JSON.parse(key);
         check(account?.id === id && account.version === 1 && account.auth?.uid && account.auth.access &&
-          ['cn', 'global'].includes(account.auth.region) && Number.isFinite(account.auth.expires));
+          known(account.auth.region) && Number.isFinite(account.auth.expires));
         records.push(account);
       }
       return records;

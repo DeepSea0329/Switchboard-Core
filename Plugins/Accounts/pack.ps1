@@ -4,10 +4,11 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $files = @(
   'Install.cmd','Uninstall.cmd','setup.mjs','plugin.mjs','accounts.mjs','vault.mjs',
-  'workbuddy.mjs','ui/index.html','ui/panel.js','ui/panel.css','LICENSE','LICENSE.providers','HELP.txt'
+  'workbuddy.mjs','adapters.mjs','device.mjs','sessions.mjs','trae.mjs','transport.mjs',
+  'ui/catalog.mjs','ui/index.html','ui/panel.js','ui/panel.css','LICENSE','LICENSE.providers','HELP.txt'
 )
 $folder = [IO.Directory]::CreateDirectory($OutputDir).FullName
-$name = 'Switchboard-Accounts-v0.1.0-preview.1-windows-x64.zip'
+$name = 'Switchboard-Accounts-v0.2.0-preview.1-windows-x64.zip'
 $target = Join-Path $folder $name
 $archive = [IO.Compression.ZipFile]::Open($target,[IO.Compression.ZipArchiveMode]::Create)
 try {

@@ -21,6 +21,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-WorkBuddy adapter in workbuddy.mjs adapted from MIT-licensed WildWork login and upstream modules.
+WorkBuddy, Qoder, MiniMax, TRAE, Raccoon and Loomy account adapters adapted from MIT-licensed WildWork login and upstream modules.
 https://github.com/rockswang/wild-work/tree/cebf7372efa02e3d8e439aaa24e209bff597510a
 Switchboard changes include scoped Windows protection, scheduling, independent local UI and explicit login only.
