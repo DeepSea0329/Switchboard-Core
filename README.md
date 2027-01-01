@@ -8,9 +8,20 @@ A local AI gateway for Windows with per-client routing, streaming and usage trac
 
 ## Windows 免安装版
 
-在 [GitHub Releases](https://github.com/DeepSea0329/Switchboard-Core/releases) 下载文件名以 `windows-x64.zip` 结尾的压缩包。完整解压到可写目录，双击 **Switchboard Core.exe**。支持 Windows 10 和 11 x64，依赖系统自带的 Windows PowerShell 5.1。Node.js 和密钥组件已经随包提供，外部客户端需自行安装。
+在 [主程序发布页](https://github.com/DeepSea0329/Switchboard-Core/releases/tag/v0.3.0-preview.1) 下载 **Switchboard-Core-v0.3.0-preview.1-windows-x64.zip**。完整解压到可写目录，双击 **Switchboard Core.exe**。支持 Windows 10 和 11 x64，依赖系统自带的 Windows PowerShell 5.1。Node.js 和密钥组件已经随包提供，外部客户端需自行安装。
 
 运行后产生的配置和日志只保存在解压目录的 `Data` 文件夹。更新或移动前请先退出托盘，分享软件时请转发原始压缩包。可使用 `Get-FileHash` 比对发布页提供的 SHA-256。
+
+## 账号插件（可选）
+
+[下载 Switchboard Accounts](https://github.com/DeepSea0329/Switchboard-Core/releases/tag/accounts-v0.1.0-preview.1) · [插件源码](Plugins/Accounts) · [安装、卸载与测试](Plugins/Accounts/HELP.txt)
+
+插件适用于上面的 **Windows x64 免安装版 v0.3.0-preview.1**。退出 Core，把插件压缩包里的 `Plugins` 放到 `Switchboard Core.exe` 旁，双击 `Plugins\Accounts\Install.cmd`。重新打开 Core，在侧栏进入「账号与签到」。
+
+- 使用 WorkBuddy 国内版或国际版的浏览器授权。可添加多个账号、同步积分和查看到期时间。
+- 临近过期自动刷新登录。签到按账号单独开启，按北京时间调度，是否可领取取决于平台活动。
+- 插件初始为空。账号保存在当前 Windows 用户保护的 `Data\AccountsPlugin` 中，无需 WildWork，不读取其他软件的凭据。插件不购买套餐，也不接管模型路由。
+- 安装器核对版本后修改网关入口。退出 Core 并运行 `Uninstall.cmd` 可恢复原文件。要清空本机登录，请在卸载前先移除账号。
 
 ## 从源码启动
 
@@ -42,7 +53,7 @@ A local AI gateway for Windows with per-client routing, streaming and usage trac
 curl.exe http://127.0.0.1:7861/v1/models
 ```
 
-支持常用的流式和非流式请求。工具调用、图像输入等能力取决于上游模型。控制台会记录路由决策、请求用量与失败情况。Core 专注于 API 渠道，不提供第三方平台账号导入、自动签到或项目任务执行。
+支持常用的流式和非流式请求。工具调用、图像输入等能力取决于上游模型。控制台会记录路由决策、请求用量与失败情况。Core 自带 API 渠道管理。自动签到需要单独安装账号插件。Core 不导入其他软件的账号，也不执行项目任务。
 
 ## 自定义渠道与密钥
 

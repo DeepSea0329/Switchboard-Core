@@ -1,0 +1,32 @@
+Switchboard Accounts 0.1.0-preview.1
+适用 Windows x64 免安装版 Switchboard Core v0.3.0-preview.1
+
+开始使用
+1. 先退出托盘中的 Switchboard Core。把插件压缩包里的 Plugins 文件夹放到 Switchboard Core.exe 旁。
+2. 打开 Plugins\Accounts，双击 Install.cmd，出现 Accounts enabled 后重新启动 Core。
+3. 在侧栏打开“账号与签到”，选择国内版或国际版 WorkBuddy，点击“获取登录链接”，再打开登录页。
+4. 在服务商网页完成授权，保留本地页面等待结果。若已有账号失效，重新添加同一账号即可保留原计划。
+   登录链接有效期最多 5 分钟，请勿分享。插件不读取其他软件的登录状态。
+5. 在每个账号下设置自动签到时间并保存。需要时也可立即签到、刷新登录或手动同步余额。
+
+使用范围
+• 这是独立社区插件。自动签到默认关闭。以北京时间为准，Core 运行时每分钟检查，错过后当天补查。
+  签到依赖账号所在地区的活动。平台未确认活动开启且今日未签时，不发起领取。提交结果不明时，当天仅复查。
+• 每小时同步一次余额，过期的积分包不计入可用合计。同步失败时保留上次成功的数据和时间。
+• 有刷新凭据时，临近到期自动续期。若授权失效或平台未提供刷新凭据，请重新登录。
+  续期仅延长登录状态。插件不自动续费、不请求模型、不把账号交给路由服务。
+• 登录状态和记录由 Core 的 Windows 加密组件保护，保存在 Data\AccountsPlugin。
+  不要对外分享运行过的 Data 目录。切换电脑或 Windows 用户后，请在新的空白副本中重新登录。
+• 登录只在浏览器内完成。官网接口更改、活动关闭或风控可能使某项操作不可用。
+  平台要求验证时请在官网完成。积分及活动以平台记录为准。
+
+卸载
+如需清空授权，先在插件中逐个移除账号。移除仅清除本机数据，撤销平台授权请使用官网的账号设置。
+退出 Core，双击 Uninstall.cmd，出现 Accounts disabled 后可移走 Plugins\Accounts 文件夹并重启。
+卸载默认保留加密记录。安装和卸载仅支持原版或本插件修改过的指定版本，不覆盖手工修改的网关。
+
+开发与验证
+在插件源码目录使用 Node.js 24.24.0 执行 node --test test/accounts.test.mjs。
+将 SB_TEST_CORE 指向全新解压的 Windows 免安装版根目录，可同时验证安装兼容性与 Windows 加密。
+在 PowerShell 中执行 .\pack.ps1 -OutputDir <空目录> 生成只含运行文件的插件包。
+源码与许可见 https://github.com/DeepSea0329/Switchboard-Core/tree/main/Plugins/Accounts

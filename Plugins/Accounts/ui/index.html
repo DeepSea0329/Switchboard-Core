@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>账号与签到 · Switchboard</title>
+  <link rel="stylesheet" href="/plugins/accounts/panel.css">
+  <script type="module" src="/plugins/accounts/panel.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a class="back" href="/"><span aria-hidden="true">‹</span> Switchboard</a>
+    <span>账号插件 &nbsp; / &nbsp; 0.1 预览版</span>
+  </div></header>
+  <main class="wrap">
+    <div class="bar heading"><div><h1>账号与签到</h1><p>在本机管理 WorkBuddy 登录状态和可用积分。</p></div>
+      <button class="primary" id="add">＋ 添加账号</button>
+    </div>
+    <div role="status" id="status" hidden></div>
+    <section id="summary" aria-label="账号概览" hidden>
+      <div>可用积分合计<strong id="points"></strong></div>
+      <div>今日已签<strong id="signed"></strong></div>
+      <div>需要重新登录<strong id="expired"></strong></div>
+    </section>
+    <section id="setup" hidden aria-labelledby="title">
+      <div class="bar"><h2 id="title">登录 WorkBuddy</h2><button id="cancel">取消</button></div>
+      <form id="start">
+        <label>地区<select id="region"><option value="cn">国内版</option><option value="global">国际版</option></select></label>
+        <label>本机备注<input id="label" maxlength="24" autocomplete="off" placeholder="选填，例如 工作账号"></label>
+        <button class="primary">获取登录链接</button>
+      </form>
+      <div id="waiting" hidden><p id="countdown"></p>
+        <a class="primary" id="auth" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">打开 WorkBuddy 登录页 ↗</a></div>
+      <p>只在 WorkBuddy 官网完成授权。登录原账号可恢复会话，并保留签到计划。</p>
+    </section>
+    <div id="cards"></div>
+    <section id="empty" hidden>
+      <svg viewBox="0 0 60 60" width="54" height="54" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <rect x="7" y="11" width="46" height="41" rx="10"/><path d="M8 23h44M19 6v10M41 6v10M21 37l6 6 12-13" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h2>还没有登录账号</h2>
+      <p>添加账号后，这里会显示积分余额、到期时间和今天的签到结果。</p>
+      <button id="first">登录第一个账号</button>
+    </section>
+    <footer>
+      <h3>自动任务</h3>
+      <p>Core 运行时每小时同步余额，临近到期时自动刷新登录。签到默认关闭，按北京时间排程，错过后会在当天启动时补查。</p>
+      <p>插件只管理账号，不把凭据交给模型路由，也不会购买套餐。卸载会保留加密数据，若要清除，请先移除账号。</p>
+    </footer>
+  </main>
+  <template id="card">
+    <article>
+      <div class="bar"><div><span class="region"></span><h2 class="name"></h2></div><span class="badge"></span></div>
+      <div class="metrics"><div>剩余积分<strong class="balance"></strong></div>
+        <div>登录有效至<strong class="expiry"></strong></div>
+        <div>今日签到<strong class="check"></strong></div>
+      </div>
+      <details><summary>积分明细</summary><ul></ul></details>
+      <p class="info"></p><p class="warning" hidden></p>
+      <div class="bar actions">
+        <form class="schedule"><label><input type="checkbox"> 自动签到</label>
+          <input type="time" required aria-label="每天签到时间（北京时间）">
+          <button>保存计划</button></form>
+        <div class="controls"><button class="sync">同步余额</button><button class="renew">刷新登录</button>
+          <button class="claim">立即签到</button><button class="remove">移除</button></div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
