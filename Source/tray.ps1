@@ -35,7 +35,7 @@ function Start-Gateway {
   if (Update-Port) { return }
   if ($script:gatewayProc -and !$script:gatewayProc.HasExited) { return }
   try {
-    $node = (Get-Command node.exe -ErrorAction Stop).Source
+    $node = Get-SbNode
     $script:gatewayProc = Start-Process -FilePath $node -ArgumentList ('"{0}"' -f $Gateway) -WorkingDirectory $Root -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $LogDir 'gateway.out.log') -RedirectStandardError (Join-Path $LogDir 'gateway.err.log') -ErrorAction Stop
     Write-TrayLog ("网关已启动 PID=" + $script:gatewayProc.Id)
   } catch { Write-TrayLog $_.Exception.Message }
@@ -45,7 +45,7 @@ function Stop-Gateway {
   $script:gatewayProc = $null
 }
 function Write-TrayLog([string]$m) {
-  try { Add-Content -Path $Log -Value ("[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m) -Encoding utf8 } catch {}
+  try { Add-Content -LiteralPath $Log -Value ("[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m) -Encoding utf8 } catch {}
 }
 
 # 每个数据目录只运行一个托盘。
@@ -62,7 +62,7 @@ Set-Content -LiteralPath (Join-Path $LogDir 'tray.pid') -Value $PID -Encoding as
 $iconPath = Join-Path $Here "assets\switchboard.ico"
 $icon = if (Test-Path $iconPath) { try { New-Object System.Drawing.Icon($iconPath) } catch { [System.Drawing.SystemIcons]::Shield } } else { [System.Drawing.SystemIcons]::Shield }
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
-$miOpen = $menu.Items.Add("打开 Switchboard")
+$miOpen = $menu.Items.Add("打开 Switchboard Core")
 $miClients = $menu.Items.Add("打开客户端")
 $launchers = [ordered]@{ codex = 'Codex'; claude = 'Claude Code'; opencode = 'OpenCode'; dsh = 'DSH' }
 foreach ($clientId in $launchers.Keys) {
@@ -78,7 +78,7 @@ $miStop = $menu.Items.Add("停止并退出")
 
 $tray = New-Object System.Windows.Forms.NotifyIcon
 $tray.Icon = $icon
-$tray.Text = "Switchboard"
+$tray.Text = "Switchboard Core"
 $tray.Visible = $true
 $tray.ContextMenuStrip = $menu
 
@@ -93,12 +93,9 @@ function Open-SbClient {
   param([ValidateSet('codex','claude','opencode','dsh')][string]$Client)
   if (!(Update-Port)) { Show-Balloon '网关正在启动，请稍后重试'; return }
   $entry = Join-Path $Here 'scripts\connect.ps1'
-  $shell = Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'
-  if (!(Test-Path -LiteralPath $shell -PathType Leaf)) {
-    $shell = (Get-Command pwsh.exe -ErrorAction SilentlyContinue).Source
-  }
+  $shell = $SbWindowsShell
   if (!$shell -or !(Test-Path -LiteralPath $entry -PathType Leaf)) {
-    Show-Balloon '未找到 PowerShell 7 或本机接入脚本'
+    Show-Balloon '未找到 Windows PowerShell 或本机接入脚本'
     return
   }
   $picker = New-Object System.Windows.Forms.FolderBrowserDialog
@@ -107,7 +104,7 @@ function Open-SbClient {
   try {
     if ($picker.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
     if (!(Test-Path -LiteralPath $picker.SelectedPath -PathType Container)) { Show-Balloon '无法访问所选文件夹'; return }
-    $launchArgs = '-NoLogo -NoProfile -File "{0}" -Client {1}' -f $entry,$Client
+    $launchArgs = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "{0}" -Client {1}' -f $entry,$Client
     Start-Process -FilePath $shell -ArgumentList $launchArgs -WorkingDirectory $picker.SelectedPath -WindowStyle Normal -ErrorAction Stop
   } catch {
     Write-TrayLog ('客户端启动失败 ' + $Client + ' ' + $_.Exception.Message)
@@ -118,13 +115,17 @@ function Open-SbClient {
 function Open-SbWindow { if (Update-Port) { Start-Process -FilePath $script:Url } else { Show-Balloon "网关正在启动" } }
 $miOpen.add_Click({ Open-SbWindow })
 $miRestart.add_Click({ Stop-Gateway; Start-Sleep 1; Start-Gateway; Show-Balloon "网关已重启" })
-$miLog.add_Click({ Start-Process notepad.exe $Log })
+$miLog.add_Click({ Start-Process notepad.exe -ArgumentList ('"{0}"' -f $Log) })
 $miStop.add_Click({
   if ([System.Windows.Forms.MessageBox]::Show("停止网关并退出 Switchboard？","Switchboard",4) -eq "Yes") { $script:exiting = $true; $tray.Visible = $false; $tray.Dispose(); [System.Windows.Forms.Application]::Exit() }
 })
 $miAuto.add_Click({
   if ($miAuto.Checked) {
-    $startCmd = "`"$env:WINDIR\System32\wscript.exe`" //nologo `"$Root\Source\tray_hidden.vbs`""
+    if ($SbPortable) {
+      $startCmd = '"{0}" --no-browser' -f (Join-Path $Root 'Switchboard Core.exe')
+    } else {
+      $startCmd = '"{0}" -NoProfile -WindowStyle Hidden -STA -ExecutionPolicy Bypass -File "{1}"' -f $SbWindowsShell,$SbTray
+    }
     Set-ItemProperty -Path $runKey -Name $regName -Value $startCmd
     Show-Balloon "已启用开机自启"
   } else {
@@ -142,9 +143,9 @@ $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 4000
 $timer.add_Tick({
   if (Update-Port) {
-    $tray.Text = "Switchboard — 运行中 :$script:Port"
+    $tray.Text = "Switchboard Core — 运行中 :$script:Port"
   } else {
-    $tray.Text = 'Switchboard — 等待网关'
+    $tray.Text = 'Switchboard Core — 等待网关'
     if (!$script:gatewayProc -or $script:gatewayProc.HasExited) {
       Write-TrayLog '网关异常退出，正在重启'
       Start-Gateway

@@ -6,7 +6,13 @@ A local AI gateway for Windows with per-client routing, streaming and usage trac
 
 **v0.3.0-preview.1** · [MIT License](LICENSE) · [第三方声明](NOTICE.txt)
 
-## 快速开始
+## Windows 免安装版
+
+在 [GitHub Releases](https://github.com/DeepSea0329/Switchboard-Core/releases) 下载文件名以 `windows-x64.zip` 结尾的压缩包。完整解压到可写目录，双击 **Switchboard Core.exe**。支持 Windows 10 和 11 x64，依赖系统自带的 Windows PowerShell 5.1。Node.js 和密钥组件已经随包提供，外部客户端需自行安装。
+
+运行后产生的配置和日志只保存在解压目录的 `Data` 文件夹。更新或移动前请先退出托盘，分享软件时请转发原始压缩包。可使用 `Get-FileHash` 比对发布页提供的 SHA-256。
+
+## 从源码启动
 
 需要 Windows、Node.js 22 或更高版本和 PowerShell 7。网关只使用 Node.js 内置模块，无需安装 npm 依赖。保存自定义渠道的 API 密钥时还需要 Go 1.25 或更高版本。
 
@@ -64,6 +70,16 @@ node --test tests/*.test.mjs
 cd apps/keys
 go test ./...
 ```
+
+## 构建 Windows 免安装版
+
+需要 Windows x64、Go 1.25+ 和 PowerShell。下载 [Node.js 24.24.0 官方 Windows x64 ZIP](https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip)，在干净的仓库根目录运行下列命令。
+
+```powershell
+.\Source\portable\build.ps1 -NodeZip .\node-v24.24.0-win-x64.zip -Out .\dist
+```
+
+构建脚本会先校验运行包和 Node.js 的签名，编译图形启动器和 Windows 密钥组件，再按固定清单生成 ZIP 和校验文件。不要打包运行过的目录。
 
 ## 许可证
 

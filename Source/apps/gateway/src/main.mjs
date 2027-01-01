@@ -1059,7 +1059,7 @@ const server = createServer(async (req, res) => {
         const state = managedClients.snapshot();
         if (process.platform === "win32" && isLoopback(req)) {
           const file = join(SOURCE, "scripts", "connect.ps1").replaceAll("'", "''");
-          for (const c of state.clients) c.command = "pwsh -NoProfile -File '" + file + "' -Client " + c.id;
+          for (const c of state.clients) c.command = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File '" + file + "' -Client " + c.id;
         }
         return json(res, 200, { ...state, available });
       }

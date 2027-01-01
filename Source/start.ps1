@@ -14,10 +14,10 @@ if ($running) { Open-SbConsole $running; exit 0 }
 
 $root = Split-Path -Parent $PSScriptRoot
 if ($NoTray) {
-  $node = (Get-Command node.exe).Source
+  $node = Get-SbNode
   $child = Start-Process -FilePath $node -ArgumentList ('"{0}"' -f $SbMain) -WorkingDirectory $root -WindowStyle Hidden -PassThru
 } else {
-  $child = Start-Process -FilePath powershell.exe -ArgumentList ('-NoLogo -NoProfile -STA -ExecutionPolicy Bypass -File "{0}"' -f $SbTray) -WorkingDirectory $root -WindowStyle Hidden -PassThru
+  $child = Start-Process -FilePath $SbWindowsShell -ArgumentList ('-NoLogo -NoProfile -STA -ExecutionPolicy Bypass -File "{0}"' -f $SbTray) -WorkingDirectory $root -WindowStyle Hidden -PassThru
 }
 $until = [DateTime]::UtcNow.AddSeconds(25)
 do {

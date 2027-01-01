@@ -8,7 +8,7 @@ if (!$SkipTray) {
     $trayId = (Get-Content -LiteralPath $trayIdFile -Raw).Trim()
     if ($trayId -match '^\d+$') {
       $proc = Get-CimInstance Win32_Process -Filter "ProcessId=$trayId" -ErrorAction SilentlyContinue
-      if ($proc.Name -in @('powershell.exe','pwsh.exe') -and $proc.CommandLine -like "*$SbTray*") {
+      if ($proc.Name -in @('powershell.exe','pwsh.exe') -and $proc.CommandLine.IndexOf($SbTray, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
         Stop-Process -Id $proc.ProcessId
       }
     }
